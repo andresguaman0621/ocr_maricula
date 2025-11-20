@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amabacar - Recepción de Vehículos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #dc143c;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .camera-section {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto 20px;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .guide-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 60%;
+            border: 3px dashed #dc143c;
+            border-radius: 10px;
+            pointer-events: none;
+        }
+
+        .guide-text {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(220, 20, 60, 0.9);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #dc143c;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #b01030;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: #666;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #555;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #90caf9;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #81c784;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #e57373;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #dc143c;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            margin: 0 5px;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AMBACAR</h1>
+            <p>Sistema de Recepción de Vehículos</p>
+        </div>
+
+        <div class="camera-section">
+            <h2 style="text-align: center; color: #333; margin-bottom: 20px;">
+                Escanear Tarjeta de Matrícula
+            </h2>
+
+            <div class="video-container">
+                <video id="video" autoplay playsinline></video>
+                <div class="guide-overlay">
+                    <div class="guide-text">Alinear tarjeta aquí</div>
+                </div>
+            </div>
+
+            <canvas id="canvas"></canvas>
+
+            <div class="controls">
+                <button id="btnTomarFoto" class="btn btn-primary">
+                    Tomar Foto
+                </button>
+                <button id="btnVolver" class="btn btn-secondary" style="display: none;">
+                    🔄 Tomar Otra Foto
+                </button>
+            </div>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #666;">Procesando imagen...</p>
+            </div>
+
+            <div id="status" class="status"></div>
+        </div>
+
+        <div class="nav-links">
+            <a href="/vehiculos">Ver Vehículos Registrados</a>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const btnTomarFoto = document.getElementById('btnTomarFoto');
+        const btnVolver = document.getElementById('btnVolver');
+        const loading = document.getElementById('loading');
+        const status = document.getElementById('status');
+
+        // Iniciar cámara
+        async function iniciarCamara() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment', // Cámara trasera en móviles
+                        width: { ideal: 1920 },
+                        height: { ideal: 1080 }
+                    }
+                });
+                video.srcObject = stream;
+                mostrarEstado('Cámara activada. Alinee la tarjeta y tome la foto.', 'info');
+            } catch (error) {
+                console.error('Error al acceder a la cámara:', error);
+                mostrarEstado('Error: No se pudo acceder a la cámara. Verifique los permisos.', 'error');
+            }
+        }
+
+        // Tomar foto y procesar
+        btnTomarFoto.addEventListener('click', async () => {
+            // Configurar canvas con el tamaño del video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            // Capturar fotograma actual
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+
+            // Convertir a blob
+            canvas.toBlob(async (blob) => {
+                // Convertir a base64
+                const reader = new FileReader();
+                reader.readAsDataURL(blob);
+                reader.onloadend = async () => {
+                    const base64data = reader.result;
+
+                    // Deshabilitar botón y mostrar loading
+                    btnTomarFoto.disabled = true;
+                    loading.style.display = 'block';
+                    status.style.display = 'none';
+
+                    try {
+                        // Enviar al servidor
+                        const response = await fetch('/procesar', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify({ image: base64data })
+                        });
+
+                        const result = await response.json();
+
+                        loading.style.display = 'none';
+                        btnTomarFoto.disabled = false;
+
+                        if (result.success) {
+                            mostrarEstado('¡Datos extraídos correctamente! Redirigiendo...', 'success');
+
+                            // Construir URL con parámetros
+                            const params = new URLSearchParams();
+                            const datos = result.datos;
+
+                            params.append('placa', datos.placa_actual || '');
+                            params.append('anio', datos.anio || '');
+                            params.append('marca', datos.marca || '');
+                            params.append('modelo', datos.modelo || '');
+                            params.append('color1', datos.color1 || '');
+                            params.append('color2', datos.color2 || '');
+                            params.append('combustible', datos.combustible || '');
+                            params.append('clase', datos.clase || '');
+                            params.append('tipo', datos.tipo || '');
+                            params.append('vin', datos.vin || '');
+                            params.append('motor', datos.motor || '');
+
+                            // Redirigir al formulario
+                            setTimeout(() => {
+                                window.location.href = '/formulario?' + params.toString();
+                            }, 1000);
+                        } else {
+                            mostrarEstado('Error: ' + result.error, 'error');
+                        }
+                    } catch (error) {
+                        loading.style.display = 'none';
+                        btnTomarFoto.disabled = false;
+                        mostrarEstado('Error de conexión: ' + error.message, 'error');
+                    }
+                };
+            }, 'image/jpeg', 0.95);
+        });
+
+        // Función auxiliar para mostrar mensajes
+        function mostrarEstado(mensaje, tipo) {
+            status.textContent = mensaje;
+            status.className = 'status ' + tipo;
+            status.style.display = 'block';
+        }
+
+        // Iniciar cámara al cargar
+        window.addEventListener('load', iniciarCamara);
+    </script>
+</body>
+</html>

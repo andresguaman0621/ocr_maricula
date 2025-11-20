@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar Datos - Amabacar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #dc143c 0%, #8b0000 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #dc143c;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #90caf9;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #e57373;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #dc143c;
+            box-shadow: 0 0 0 3px rgba(220, 20, 60, 0.1);
+        }
+
+        .form-group input.required {
+            border-left: 4px solid #dc143c;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #dc143c;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #b01030;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: #666;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #555;
+        }
+
+        .required-note {
+            color: #dc143c;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>AMABACAR</h1>
+            <p>Verificar y Confirmar Datos</p>
+        </div>
+
+        <div class="form-section">
+            {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                Los datos han sido extraídos automáticamente. Por favor, verifique y corrija si es necesario.
+            </div>
+            {% endif %}
+
+            <p class="required-note">* Los campos con borde rojo son obligatorios</p>
+
+            <form method="POST" action="/guardar">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="placa">Placa Actual *</label>
+                        <input type="text" id="placa" name="placa" value="{{ placa }}"
+                               class="required" required maxlength="10"
+                               pattern="[A-Z]{3}-?[0-9]{3,4}"
+                               title="Formato: ABC-1234">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="anio">Año</label>
+                        <input type="text" id="anio" name="anio" value="{{ anio }}"
+                               maxlength="4" pattern="[0-9]{4}"
+                               title="Año de 4 dígitos">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="marca">Marca</label>
+                        <input type="text" id="marca" name="marca" value="{{ marca }}"
+                               maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modelo">Modelo</label>
+                        <input type="text" id="modelo" name="modelo" value="{{ modelo }}"
+                               maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color1">Color 1</label>
+                        <input type="text" id="color1" name="color1" value="{{ color1 }}"
+                               maxlength="30">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color2">Color 2</label>
+                        <input type="text" id="color2" name="color2" value="{{ color2 }}"
+                               maxlength="30">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="combustible">Combustible</label>
+                        <input type="text" id="combustible" name="combustible" value="{{ combustible }}"
+                               maxlength="20">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clase">Clase de Vehículo</label>
+                        <input type="text" id="clase" name="clase" value="{{ clase }}"
+                               maxlength="50">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipo">Tipo de Vehículo</label>
+                        <input type="text" id="tipo" name="tipo" value="{{ tipo }}"
+                               maxlength="50">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="vin">VIN (Número de Chasis)</label>
+                        <input type="text" id="vin" name="vin" value="{{ vin }}"
+                               maxlength="17">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="motor">Número de Motor</label>
+                        <input type="text" id="motor" name="motor" value="{{ motor }}"
+                               maxlength="30">
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button type="submit" class="btn btn-primary">
+                        ✓ Guardar Vehículo
+                    </button>
+                    <a href="/" class="btn btn-secondary" style="text-decoration: none; text-align: center; line-height: 1.1em;">
+                        ← Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Auto-mayúsculas en campos de texto
+        document.querySelectorAll('input[type="text"]').forEach(input => {
+            input.addEventListener('input', function() {
+                this.value = this.value.toUpperCase();
+            });
+        });
+
+        // Validación de formato de placa en tiempo real
+        const placaInput = document.getElementById('placa');
+        placaInput.addEventListener('blur', function() {
+            let placa = this.value.trim();
+            if (placa.length >= 6) {
+                // Auto-formatear con guión si no lo tiene
+                if (!placa.includes('-') && placa.length >= 6) {
+                    placa = placa.substring(0, 3) + '-' + placa.substring(3);
+                    this.value = placa;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
